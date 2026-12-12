@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="de-CH" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="VERKEHR — Interaktive Schweizer Stadt-, Tram- und Verkehrssimulation mit IDM-Fahrphysik, A*-Routing, Kreisverkehr und Lichtsignalanlagen.">
+  <title>VERKEHR — Schweizer Stadt-, Tram- und Verkehrssimulation</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231A56B0'/%3E%3Crect x='8' y='7' width='16' height='15' rx='3' fill='none' stroke='%23FFFFFF' stroke-width='2'/%3E%3Cpath d='M8 14h16M16 4v3M12 4h8M11 22l-2 5M21 22l2 5M12 18h1M19 18h1' stroke='%23FFFFFF' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./src/styles/tokens.css">
+  <link rel="stylesheet" href="./src/styles/app.css">
+</head>
+<body>
+  <div class="app-shell" id="app-shell">
+    <header class="topbar" role="banner">
+      <div class="topbar-brand-scenario">
+        <div class="brand" aria-label="VERKEHR Leitstelle">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="5" y="5" width="14" height="12" rx="2.5"/>
+              <path d="M5 11h14M9 2h6M12 2v3M8 17l-2 4M16 17l2 4M9 14h.01M15 14h.01"/>
+            </svg>
+          </span>
+          <span class="brand-name">VERKEHR</span>
+          <span class="brand-divider" aria-hidden="true"></span>
+          <span class="brand-sub">Leitstelle</span>
+        </div>
+
+        <label class="sr-only" for="scenario-select">Szenario wählen</label>
+        <select id="scenario-select" class="select-control" aria-label="Szenario wählen">
+          <option value="quai-engpass">Zürich-Quai Stosszeit</option>
+          <option value="kreisel-benchmark">Kreisel vs. Ampel</option>
+          <option value="oev-ausbau">ÖV-Ausbau Stosszeit</option>
+        </select>
+      </div>
+
+      <div class="topbar-controls" role="toolbar" aria-label="Simulationssteuerung">
+        <div class="control-cluster">
+          <button type="button" id="btn-play-pause" class="btn btn-primary" aria-pressed="true" title="Simulation starten oder pausieren (Leertaste)">
+            <span class="btn-icon" id="icon-play-pause" aria-hidden="true"></span>
+            <span class="btn-label" id="label-play-pause">Pause</span>
+          </button>
+
+          <div class="segmented-group" role="group" aria-label="Simulationsgeschwindigkeit">
+            <button type="button" class="seg-btn is-active" data-speed="1" aria-pressed="true" title="Normale Geschwindigkeit">1×</button>
+            <button type="button" class="seg-btn" data-speed="2" aria-pressed="false" title="Zweifache Geschwindigkeit">2×</button>
+            <button type="button" class="seg-btn" data-speed="4" aria-pressed="false" title="Vierfache Geschwindigkeit">4×</button>
+          </div>
+
+          <button type="button" id="btn-reset" class="btn btn-ghost" title="Szenario zurücksetzen (R)">
+            <span class="btn-icon" id="icon-reset" aria-hidden="true"></span>
+            <span class="btn-label btn-label-reset">Reset</span>
+          </button>
+        </div>
+
+        <span class="topbar-sep" aria-hidden="true"></span>
+
+        <div class="control-cluster overlay-cluster">
+          <button type="button" id="btn-heatmap" class="btn btn-toggle" aria-pressed="false" title="Stau-Heatmap ein- oder ausblenden (H)">
+            <span class="btn-icon" id="icon-heatmap" aria-hidden="true"></span>
+            <span class="btn-label">Stau-Karte</span>
+          </button>
+
+          <button type="button" id="btn-routes" class="btn btn-toggle btn-routes-desktop" aria-pressed="false" title="Aktive A*-Routen anzeigen">
+            <span class="btn-icon" id="icon-routes" aria-hidden="true"></span>
+            <span class="btn-label">Routen</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="topbar-utils">
+        <button type="button" id="btn-theme" class="btn btn-icon-only" aria-label="Farbschema wechseln" title="Tag- und Nachtmodus wechseln">
+          <span class="btn-icon" id="icon-theme" aria-hidden="true"></span>
+        </button>
+
+        <button type="button" id="btn-drawer-toggle" class="btn btn-secondary btn-mobile-sheet" aria-expanded="false" aria-controls="inspector-panel">
+          <span class="btn-icon" id="icon-drawer" aria-hidden="true"></span>
+          <span class="btn-label">Steuerung</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="workspace" id="workspace">
+      <section class="stage-column" aria-label="Kartenansicht und Kennzahlen">
+        <div class="kpi-strip" role="region" aria-label="Verkehrskennzahlen">
+          <div class="kpi-cell kpi-order-throughput">
+            <span class="kpi-label">
+              <span class="label-full">Durchsatz</span>
+              <span class="label-short">Durchsatz</span>
+            </span>
+            <div class="kpi-reading">
+              <span class="kpi-value" id="kpi-throughput">0</span>
+              <span class="kpi-unit">Fzg/Min</span>
+            </div>
+          </div>
+
+          <div class="kpi-cell kpi-desktop-only">
+            <span class="kpi-label">Ø Reisezeit</span>
+            <div class="kpi-reading">
+              <span class="kpi-value" id="kpi-travel">0.0</span>
+              <span class="kpi-unit">s</span>
+            </div>
+          </div>
+
+          <div class="kpi-cell kpi-order-congestion">
+            <span class="kpi-label">
+              <span class="label-full">Stau-Index</span>
+              <span class="label-short">Stau</span>
+            </span>
+            <div class="kpi-reading">
+              <span class="status-dot" id="kpi-congestion-dot" aria-hidden="true"></span>
+              <span class="kpi-value" id="kpi-congestion">0</span>
+              <span class="kpi-unit">%</span>
+            </div>
+          </div>
+
+          <div class="kpi-cell kpi-order-transit">
+            <span class="kpi-label">
+              <span class="label-full">ÖV-Anteil</span>
+              <span class="label-short">ÖV</span>
+            </span>
+            <div class="kpi-reading">
+              <span class="kpi-value kpi-value-accent" id="kpi-transit">0</span>
+              <span class="kpi-unit">%</span>
+            </div>
+          </div>
+
+          <div class="kpi-cell kpi-desktop-only">
+            <span class="kpi-label">CO₂ / Pendler</span>
+            <div class="kpi-reading">
+              <span class="kpi-value" id="kpi-co2">0</span>
+              <span class="kpi-unit">g</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="map-stage" id="map-stage">
+          <canvas id="city-map-canvas" class="map-canvas" aria-label="Interaktive Schweizer Stadt- und Verkehrskarte"></canvas>
+
+          <div class="map-hud-bottom" aria-live="polite">
+            <div class="hud-card scenario-card">
+              <div class="scenario-card-head">
+                <span class="scenario-title" id="hud-scenario-name">Zürich-Quai Stosszeit</span>
+                <span class="scenario-meta" id="hud-sim-meta">00:00 · 0 Fzg · 0 Trams</span>
+              </div>
+              <p class="scenario-subtitle" id="hud-scenario-subtitle">Zwei signalisierte Limmatbrücken im Berufsverkehr mit Tramlinie.</p>
+            </div>
+
+            <div class="hud-card hover-badge" id="hud-hover-badge">
+              <span class="hover-badge-dot" aria-hidden="true"></span>
+              <span class="hover-badge-text" id="hud-hover-text">Werkzeug: Inspektor · Kreuzung oder Kachel wählen</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="drawer-backdrop" id="drawer-backdrop" aria-hidden="true"></div>
+
+      <aside class="inspector-rail" id="inspector-panel" aria-label="Leitstellen-Inspektor">
+        <div class="inspector-mobile-header">
+          <span class="inspector-mobile-title">Steuerung und Werkzeuge</span>
+          <button type="button" id="btn-drawer-close" class="btn btn-icon-only" aria-label="Steuerung schliessen">
+            <span class="btn-icon" id="icon-close" aria-hidden="true"></span>
+          </button>
+        </div>
+
+        <div class="inspector-body">
+          <section class="inspector-section" aria-labelledby="heading-tools">
+            <div class="section-head">
+              <h2 class="section-title" id="heading-tools">Bau-Werkzeuge</h2>
+              <span class="section-meta">Tasten 1–8</span>
+            </div>
+
+            <div class="tool-grid" id="tool-grid" role="radiogroup" aria-label="Bau-Werkzeuge">
+              <button type="button" class="tool-btn is-active" data-tool="inspect" role="radio" aria-checked="true" title="Elemente und Lichtsignalanlagen prüfen (1)">
+                <span class="tool-icon" data-icon="cursor" aria-hidden="true"></span>
+                <span class="tool-label">Inspektor</span>
+              </button>
+              <button type="button" class="tool-btn" data-tool="road" role="radio" aria-checked="false" title="Zweispurige Strasse oder Brücke bauen (2)">
+                <span class="tool-icon" data-icon="road" aria-hidden="true"></span>
+                <span class="tool-label">Strasse</span>
+              </button>
+              <button type="button" class="tool-btn" data-tool="roundabout" role="radio" aria-checked="false" title="Schweizer Kreisverkehr platzieren (3)">
+                <span class="tool-icon" data-icon="roundabout" aria-hidden="true"></span>
+                <span class="tool-label">Kreisel</span>
+              </button>
+              <button type="button" class="tool-btn" data-tool="tram" role="radio" aria-checked="false" title="VBZ-Tramgleis verlegen (4)">
+                <span class="tool-icon" data-icon="tram" aria-hidden="true"></span>
+                <span class="tool-label">Tramgleis</span>
+              </button>
+              <button type="button" class="tool-btn" data-tool="tramstop" role="radio" aria-checked="false" title="Tramhaltestelle platzieren (5)">
+                <span class="tool-icon" data-icon="tramstop" aria-hidden="true"></span>
+                <span class="tool-label">Haltestelle</span>
+              </button>
+              <button type="button" class="tool-btn" data-tool="residential" role="radio" aria-checked="false" title="Wohnquartier als Quelle bauen (6)">
+                <span class="tool-icon" data-icon="home" aria-hidden="true"></span>
+                <span class="tool-label">Wohnen</span>
+              </button>
+              <button type="button" class="tool-btn" data-tool="work" role="radio" aria-checked="false" title="Arbeits- oder Bahnhofszone bauen (7)">
+                <span class="tool-icon" data-icon="building" aria-hidden="true"></span>
+                <span class="tool-label">Zentrum</span>
+              </button>
+              <button type="button" class="tool-btn" data-tool="erase" role="radio" aria-checked="false" title="Bauwerk von Kachel entfernen (8)">
+                <span class="tool-icon" data-icon="eraser" aria-hidden="true"></span>
+                <span class="tool-label">Löschen</span>
+              </button>
+            </div>
+
+            <p class="tool-hint" id="tool-hint">Kreuzung, Haltestelle oder Kachel prüfen</p>
+          </section>
+
+          <section class="inspector-section" aria-labelledby="heading-selection">
+            <div class="section-head">
+              <h2 class="section-title" id="heading-selection">Ausgewähltes Element</h2>
+              <span class="coord-pill" id="selection-coords">—</span>
+            </div>
+
+            <div class="selection-panel" id="selection-content">
+              <p class="empty-note">Wählen Sie eine Kreuzung, Haltestelle oder Strasse auf der Karte.</p>
+            </div>
+          </section>
+
+          <section class="inspector-section" aria-labelledby="heading-demand">
+            <div class="section-head">
+              <h2 class="section-title" id="heading-demand">Verkehrsaufkommen und Takt</h2>
+            </div>
+
+            <div class="control-stack">
+              <div class="slider-field">
+                <div class="field-row">
+                  <label class="field-label" for="slider-demand">Nachfrage</label>
+                  <span class="field-value" id="val-demand">100 %</span>
+                </div>
+                <input type="range" id="slider-demand" class="range-input" min="40" max="220" step="5" value="100">
+              </div>
+
+              <div class="field-row field-row-spaced">
+                <span class="field-label">Tram-Takt (Trams/Linie)</span>
+                <div class="segmented-group segmented-compact" id="tram-freq-group" role="group" aria-label="Anzahl Trams pro Linie">
+                  <button type="button" class="seg-btn" data-tram-freq="1" aria-pressed="false">1</button>
+                  <button type="button" class="seg-btn is-active" data-tram-freq="2" aria-pressed="true">2</button>
+                  <button type="button" class="seg-btn" data-tram-freq="3" aria-pressed="false">3</button>
+                  <button type="button" class="seg-btn" data-tram-freq="4" aria-pressed="false">4</button>
+                </div>
+              </div>
+
+              <label class="switch-row" for="toggle-tsp-global">
+                <span class="switch-text">Globale ÖV-Priorität</span>
+                <input type="checkbox" id="toggle-tsp-global" class="switch-input">
+                <span class="switch-track" aria-hidden="true"></span>
+              </label>
+
+              <label class="switch-row mobile-only-row" for="toggle-routes-mobile">
+                <span class="switch-text">Routen auf Karte anzeigen</span>
+                <input type="checkbox" id="toggle-routes-mobile" class="switch-input">
+                <span class="switch-track" aria-hidden="true"></span>
+              </label>
+            </div>
+          </section>
+
+          <section class="inspector-section inspector-section-last" aria-labelledby="heading-telemetry">
+            <div class="section-head">
+              <h2 class="section-title" id="heading-telemetry">Live-Verlauf</h2>
+              <span class="section-meta" id="telemetry-window-meta">Echtzeit</span>
+            </div>
+
+            <div class="chart-frame" id="chart-frame">
+              <canvas id="telemetry-chart-canvas" class="chart-canvas" aria-label="Live-Verlauf von Stau-Index, ÖV-Anteil und Durchsatz"></canvas>
+            </div>
+
+            <div class="export-row">
+              <button type="button" id="btn-export-csv" class="btn btn-secondary btn-block" title="Messverlauf als CSV-Datei herunterladen">
+                <span class="btn-icon" id="icon-export-csv" aria-hidden="true"></span>
+                <span class="btn-label">Messdaten .CSV</span>
+              </button>
+              <button type="button" id="btn-export-png" class="btn btn-secondary btn-block" title="Aktuelle Kartenansicht als PNG-Bild speichern">
+                <span class="btn-icon" id="icon-export-png" aria-hidden="true"></span>
+                <span class="btn-label">Karte .PNG</span>
+              </button>
+            </div>
+          </section>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <script type="module" src="./src/ui/app.js"></script>
+</body>
+</html>

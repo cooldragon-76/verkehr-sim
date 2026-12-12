@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+.venv/
+venv/
+.DS_Store
+Thumbs.db
+Desktop.ini
+.vercel

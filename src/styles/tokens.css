@@ -1,0 +1,115 @@
+/* VERKEHR // Swiss Urban Cartography & Transit Control Design Tokens */
+
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+
+  /* Swiss Map Paper Surfaces */
+  --bg-canvas: #E9E6DD;
+  --bg-surface: #F5F3EC;
+  --bg-elevated: #FFFFFF;
+  --bg-subtle: #E1DDD3;
+  --bg-hud: rgba(245, 243, 236, 0.92);
+  --bg-backdrop: rgba(23, 24, 27, 0.36);
+
+  /* Architectural Hairline Borders */
+  --border: rgba(22, 24, 28, 0.11);
+  --border-strong: rgba(22, 24, 28, 0.21);
+
+  /* Calibrated Ink Hierarchy (WCAG AA >= 5.5:1) */
+  --text-primary: #17181B;
+  --text-secondary: #45474D;
+  --text-muted: #55575E;
+
+  /* Primary Signal Accent: VBZ Tram Blue */
+  --accent: #1A56B0;
+  --accent-hover: #144590;
+  --accent-ink: #FFFFFF;
+  --accent-soft: rgba(26, 86, 176, 0.10);
+  --accent-border: rgba(26, 86, 176, 0.42);
+
+  /* Restrained Traffic Signal & Telemetry Semantics */
+  --signal-green: #1F7648;
+  --signal-green-soft: rgba(31, 118, 72, 0.12);
+  --signal-amber: #A16207;
+  --signal-amber-soft: rgba(161, 98, 7, 0.13);
+  --signal-red: #B83526;
+  --signal-red-soft: rgba(184, 53, 38, 0.11);
+
+  /* Subtle Structural Shadows (zero glow) */
+  --shadow-hud: 0 2px 8px rgba(22, 24, 28, 0.08), 0 1px 2px rgba(22, 24, 28, 0.05);
+  --shadow-sheet: 0 8px 28px rgba(22, 24, 28, 0.18);
+
+  /* Custom Select Single Chevron */
+  --chevron-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none'%3E%3Cpath d='M3 4.5 6 7.5 9 4.5' stroke='%2345474D' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+
+  /* Typography */
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "JetBrains Mono", "SFMono-Regular", "Cascadia Mono", Consolas, "Liberation Mono", monospace;
+
+  /* Strict 4px Spacing Grid */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+
+  /* Radii */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-pill: 999px;
+
+  /* Layout Dimensions */
+  --topbar-height: 48px;
+  --inspector-width: 308px;
+  --kpi-height: 52px;
+
+  /* Motion */
+  --ease-fast: 140ms cubic-bezier(0.2, 0, 0, 1);
+  --ease-sheet: 220ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* Dark Transit Control Room Surfaces */
+  --bg-canvas: #101216;
+  --bg-surface: #16191F;
+  --bg-elevated: #1E222A;
+  --bg-subtle: #282D37;
+  --bg-hud: rgba(22, 25, 31, 0.92);
+  --bg-backdrop: rgba(8, 10, 14, 0.60);
+
+  /* Hairline Borders */
+  --border: rgba(244, 244, 240, 0.10);
+  --border-strong: rgba(244, 244, 240, 0.19);
+
+  /* Calibrated Ink Hierarchy (WCAG AA >= 5.5:1) */
+  --text-primary: #F2F1EC;
+  --text-secondary: #B4B8C0;
+  --text-muted: #989DA6;
+
+  /* Primary Signal Accent: Night Control Blue */
+  --accent: #4482E8;
+  --accent-hover: #5C95F2;
+  --accent-ink: #101216;
+  --accent-soft: rgba(68, 130, 232, 0.15);
+  --accent-border: rgba(68, 130, 232, 0.48);
+
+  /* Restrained Traffic Signal & Telemetry Semantics */
+  --signal-green: #4BB87A;
+  --signal-green-soft: rgba(75, 184, 122, 0.16);
+  --signal-amber: #E2A23B;
+  --signal-amber-soft: rgba(226, 162, 59, 0.16);
+  --signal-red: #E36455;
+  --signal-red-soft: rgba(227, 100, 85, 0.16);
+
+  /* Subtle Structural Shadows */
+  --shadow-hud: 0 4px 14px rgba(0, 0, 0, 0.36), 0 1px 3px rgba(0, 0, 0, 0.24);
+  --shadow-sheet: 0 12px 32px rgba(0, 0, 0, 0.52);
+
+  /* Custom Select Single Chevron */
+  --chevron-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none'%3E%3Cpath d='M3 4.5 6 7.5 9 4.5' stroke='%23B4B8C0' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
